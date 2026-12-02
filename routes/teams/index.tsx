@@ -1,58 +1,93 @@
 import { HttpError, page } from "fresh";
 import { SPORTS } from "@/api/contracts/team.ts";
-import Card from "@/components/card/card.tsx";
 import { PlusIcon } from "@/components/icons/index.ts";
-import { getTeams } from "@/models/team/index.ts";
+import { getSettings } from "@/models/settings/index.ts";
+import { getTeams, type TeamDetails } from "@/models/team/index.ts";
 import { getUsers } from "@/models/user/index.ts";
+import {
+  TeamList,
+  type TeamListRow,
+  type TeamPhase,
+} from "@/islands/team/TeamList.tsx";
 import { define } from "@/utils/state.ts";
 
-interface TeamCardData {
-  name: string;
-  text: string;
-  image: string;
-  href: string;
+/** "18. aug. 2025" */
+const shortDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("da-DK", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+/** Active teams are upcoming before their start date and ended after their end date. */
+function phaseOf(team: TeamDetails, today: string): TeamPhase {
+  if (team.status !== "active") return "inactive";
+  if (team.startDate && today < team.startDate) return "upcoming";
+  if (team.endDate && today > team.endDate) return "ended";
+  return "active";
 }
 
-interface SportGroup {
-  sport: string;
-  teams: TeamCardData[];
-}
-
-/** Sport groups in SPORTS order; teams without a sport go last. */
-function groupBySport(
-  teams: (TeamCardData & { sport: string })[],
-): SportGroup[] {
-  const order: string[] = [...SPORTS, ""];
-  return order
-    .map((sport) => ({
-      sport: sport || "Uden sport",
-      teams: teams.filter((team) => team.sport === sport),
-    }))
-    .filter((group) => group.teams.length > 0);
-}
+/** Active first, then upcoming, ended and inactive; by name within each. */
+const PHASE_ORDER: TeamPhase[] = ["active", "upcoming", "ended", "inactive"];
 
 export const handler = define.handlers({
-  async GET() {
+  async GET(ctx) {
     try {
-      const [teams, users] = await Promise.all([getTeams(), getUsers()]);
+      const [teams, users, settings] = await Promise.all([
+        getTeams(),
+        getUsers(),
+        getSettings(),
+      ]);
       const nameById = new Map(users.map((user) => [user._id, user.name]));
+      const roleLabel = new Map(
+        settings.instructorRoles.map((r) => [r.id, r.label]),
+      );
+      const today = new Date().toISOString().slice(0, 10);
+      const sportList: string[] = [...SPORTS];
 
-      const cards = teams.map((team) => {
-        const names = team.instructors
-          .map((i) => nameById.get(i.userId))
-          .filter(Boolean);
-        return {
+      const rows: TeamListRow[] = teams
+        .map((team) => ({
+          slug: team.slug,
           name: team.name,
           sport: team.sport,
-          text: names.length
-            ? `Instruktør: ${names.join(", ")}`
-            : "Ingen instruktør",
-          image: team.image || "/img/gym.png",
-          href: `/teams/${team.slug}`,
-        };
-      });
+          sportHue: sportList.indexOf(team.sport),
+          instructors: team.instructors.map((i) => ({
+            name: nameById.get(i.userId) ?? "Ukendt bruger",
+            role: roleLabel.get(i.role) ?? i.role,
+          })),
+          members: team.memberCount,
+          max: team.maxParticipants,
+          price: team.price,
+          start: team.startDate ? shortDate(team.startDate) : undefined,
+          end: team.endDate ? shortDate(team.endDate) : undefined,
+          phase: phaseOf(team, today),
+        }))
+        .sort((a, b) =>
+          PHASE_ORDER.indexOf(a.phase) - PHASE_ORDER.indexOf(b.phase) ||
+          a.name.localeCompare(b.name, "da-DK")
+        );
 
-      return page({ count: teams.length, groups: groupBySport(cards) });
+      const counts = Object.fromEntries(
+        PHASE_ORDER.map((p) => [p, rows.filter((r) => r.phase === p).length]),
+      ) as Record<TeamPhase, number>;
+
+      // Sports in SPORTS order, plus any legacy sport a team still has.
+      const used = new Set(rows.map((r) => r.sport).filter(Boolean));
+      const sports = [
+        ...sportList.filter((s) => used.has(s)),
+        ...[...used].filter((s) => !sportList.includes(s)).sort(),
+      ];
+
+      const params = ctx.url.searchParams;
+      return page({
+        rows,
+        counts,
+        sports,
+        query: params.get("q") ?? "",
+        phase: params.get("status") ?? "",
+        sport: params.get("sport") ?? "",
+      });
     } catch (err) {
       console.error(err);
       throw new HttpError(500);
@@ -61,40 +96,40 @@ export const handler = define.handlers({
 });
 
 export default define.page<typeof handler>(function TeamsPage({ data, state }) {
+  const { counts } = data;
+  const summary = [
+    `${counts.active} ${counts.active === 1 ? "aktivt" : "aktive"}`,
+    `${counts.upcoming} kommende`,
+    `${counts.ended} ${counts.ended === 1 ? "afsluttet" : "afsluttede"}`,
+    counts.inactive
+      ? `${counts.inactive} ${counts.inactive === 1 ? "inaktivt" : "inaktive"}`
+      : "",
+  ].filter(Boolean).join(" · ");
+
   return (
     <div class="container">
       <header class="page-header">
         <h1>Hold</h1>
-        <span class="page-header-subtitle">
-          Der er i øjeblikket {data.count} hold
-        </span>
+        <span class="page-header-subtitle">{summary}</span>
         <div class="page-header-action">
           {state.user?.role === "admin" && (
             <a href="/teams/new" class="button button-primary">
               <div>
                 <PlusIcon />
-                <span>Opret hold</span>
+                <span>Nyt hold</span>
               </div>
             </a>
           )}
         </div>
       </header>
 
-      {data.groups.map((group) => (
-        <section key={group.sport}>
-          <h3>{group.sport}</h3>
-          <div class="dashboard-grid">
-            {group.teams.map((team) => (
-              <Card
-                title={team.name}
-                text={team.text}
-                img={team.image}
-                href={team.href}
-              />
-            ))}
-          </div>
-        </section>
-      ))}
+      <TeamList
+        teams={data.rows}
+        sports={data.sports}
+        query={data.query}
+        phase={data.phase}
+        sport={data.sport}
+      />
     </div>
   );
 });

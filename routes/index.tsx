@@ -2,6 +2,7 @@ import { define } from "../utils/state.ts";
 
 export default define.page<void>(function HomePage(ctx) {
   const { user } = ctx.state;
+  console.log(ctx.req);
 
   return (
     <div>

@@ -51,7 +51,9 @@ export const handler = define.handlers({
   },
 });
 
-export default define.page<typeof handler>(function UsersPage({ data, state }) {
+export default define.page<typeof handler>(function UsersPage(
+  { data, state, url },
+) {
   return (
     <div class="container">
       <header class="page-header">
@@ -72,8 +74,12 @@ export default define.page<typeof handler>(function UsersPage({ data, state }) {
             </div>
           )}
 
-        <section class="">
-          <UserList users={data.users} />
+        <section class="user-list">
+          <UserList
+            users={data.users}
+            query={url.searchParams.get("q") ?? ""}
+            role={url.searchParams.get("role") ?? ""}
+          />
         </section>
       </div>
     </div>

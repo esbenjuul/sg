@@ -19,3 +19,6 @@ export * from "./MoonIcon.tsx";
 export * from "./SunIcon.tsx";
 export * from "./CalendarIcon.tsx";
 export * from "./ClockIcon.tsx";
+export * from "./SearchIcon.tsx";
+export * from "./FilterIcon.tsx";
+export * from "./ChevronRightIcon.tsx";

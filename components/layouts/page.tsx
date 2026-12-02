@@ -75,7 +75,6 @@ export function PageLayout(ctx: Context<AuthState>) {
               )}
             </ul>
             <div class="nav-actions">
-              <ThemeToggle />
               <span class="user-info">Welcome, {state.user.name}!</span>
               <a href="/api/auth/logout" class="nav-link">
                 <LogoutIcon />

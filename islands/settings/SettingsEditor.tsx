@@ -17,6 +17,7 @@ import { Input } from "@/components/Input/Input.tsx";
 import { Select } from "@/components/select/select.tsx";
 import { Tag } from "@/components/tag/Tag.tsx";
 import "./settings.css";
+import ThemeToggle from "../ThemeToggle.tsx";
 
 export interface SettingsEditorProps {
   settings: AppSettingsDto;
@@ -378,6 +379,18 @@ export default function SettingsEditor(
             );
           })}
         </ol>
+      </section>
+      <section class="settings-panel" aria-labelledby="settings-locations">
+        <header class="settings-panel-header">
+          <div>
+            <h2 id="settings-locations">Udseende</h2>
+            <p>
+              Vælg imellem mørkt og lyst farve tema.
+            </p>
+          </div>
+        </header>
+
+        <ThemeToggle />
       </section>
 
       <footer class="settings-actions">

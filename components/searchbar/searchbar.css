@@ -1,0 +1,94 @@
+/* Search field and filters at the top of a list page. */
+.searchbar {
+  --searchbar-field: var(--bg-page-main);
+  --searchbar-border: var(--color-border);
+  --searchbar-muted: var(--text-light);
+  --searchbar-radius: 0.5rem;
+
+  /* Overrides the global column layout for forms. */
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--bg-card-surface);
+  border: 1px solid var(--searchbar-border);
+  border-radius: var(--searchbar-radius);
+  font-family: var(--font-family-secondary);
+
+  /* Stroke icons; the global svg rule would fill them. */
+  svg.icon {
+    fill: none;
+    width: 0.9rem;
+    height: 0.9rem;
+    flex: none;
+    color: currentColor;
+  }
+}
+
+.searchbar-search,
+.searchbar-filter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--searchbar-muted);
+
+  > svg.icon {
+    position: absolute;
+    left: 0.75rem;
+    pointer-events: none;
+  }
+
+  input,
+  select {
+    height: 2.5rem;
+    font: inherit;
+    font-size: var(--text-size-md);
+    color: var(--text-primary);
+    background-color: var(--searchbar-field);
+    border: 1px solid var(--searchbar-border);
+    border-radius: var(--searchbar-radius);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 3px 1px rgba(25, 54, 77, 0.2);
+    }
+  }
+}
+
+.searchbar-search {
+  flex: 1 1 18rem;
+
+  input {
+    width: 100%;
+    padding: 0 0.75rem 0 2.25rem;
+
+    &::placeholder {
+      color: var(--searchbar-muted);
+    }
+  }
+}
+
+.searchbar-filter {
+  select {
+    appearance: none;
+    padding: 0 2.25rem 0 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    /* Chevron drawn with two gradients so it follows the text color. */
+    background-image:
+      linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position:
+      calc(100% - 1.1rem) 50%,
+      calc(100% - 0.8rem) 50%;
+    background-size: 0.3rem 0.3rem;
+    background-repeat: no-repeat;
+  }
+
+  > svg.icon + select {
+    padding-left: 2.1rem;
+  }
+}
