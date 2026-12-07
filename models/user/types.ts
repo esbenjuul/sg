@@ -1,4 +1,4 @@
-import { ObjectId } from "mongodb";
+import type { ObjectId } from "mongodb";
 import type * as v from "valibot";
 import type {
   UserRole as UserRoleSchema,

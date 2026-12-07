@@ -10,7 +10,8 @@ async function teams() {
 
 export async function insertTeam(team: Omit<Team, "_id">): Promise<ObjectId> {
   const collection = await teams();
-  return await collection.insertOne(team);
+  const { insertedId } = await collection.insertOne(team);
+  return insertedId;
 }
 
 export async function findBySlug(slug: string): Promise<Team | null> {
@@ -25,8 +26,7 @@ export async function findById(id: string): Promise<Team | null> {
 
 export async function findAll(): Promise<Team[]> {
   const collection = await teams();
-  const teamsList = await collection.find();
-  return teamsList.map((team) => ({ ...team }));
+  return await collection.find().toArray();
 }
 
 /**
@@ -54,6 +54,8 @@ export async function updateById(
 /** Returns false if no team matched. */
 export async function deleteById(id: string): Promise<boolean> {
   const collection = await teams();
-  const deleted = await collection.deleteOne({ _id: new ObjectId(id) });
-  return deleted > 0;
+  const { deletedCount } = await collection.deleteOne({
+    _id: new ObjectId(id),
+  });
+  return deletedCount > 0;
 }

@@ -6,7 +6,6 @@ import { SearchBar } from "@/components/searchbar/SearchBar.tsx";
 import { UserCard } from "@/components/usercard/UserCard.tsx";
 import type { UserDetails, UserRole } from "@/models/user/types.ts";
 import { UserDialog } from "./UserDialog.tsx";
-import { ObjectId } from "mongodb";
 import { createdUser } from "@/utils/userEvents.ts";
 
 const ROLE_LABELS: Record<UserRole, string> = {
@@ -66,7 +65,7 @@ export function UserList(
       ]);
     }), []);
 
-  const onEdit = (userId: ObjectId) => {
+  const onEdit = (userId: UserDetails["_id"]) => {
     if (!userId) {
       return;
     }
@@ -75,7 +74,7 @@ export function UserList(
     setDialogOpen(true);
   };
 
-  const onDelete = (userId: ObjectId) => {
+  const onDelete = (userId: UserDetails["_id"]) => {
     if (!userId) {
       console.error("User ID is undefined or null");
       return;

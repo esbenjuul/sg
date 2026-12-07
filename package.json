@@ -6,9 +6,13 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },
+  "dependencies": {
+    "mongodb": "^7.9.1"
+  },
   "devDependencies": {
     "@storybook/preact-vite": "^10.6.1",
     "@storybook/react-dom-shim": "^10.6.1",
+    "@types/node": "^26.6.11",
     "storybook": "^10.6.1"
   }
 }

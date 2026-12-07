@@ -1,32 +1,46 @@
-import { MongoClient, type Document } from "mongodb";
+import { type Db, type Document, MongoClient } from "mongodb";
 
-const MONGODB_URI = Deno.env.get("MONGODB_URI") ||
-  "mongodb://admin:password123@localhost:27017";
 const MONGODB_DB = Deno.env.get("MONGODB_DB") || "fresh_auth_app";
 
 let client: MongoClient | null = null;
+// The promise, not the client, is cached so concurrent first requests share
+// one connection attempt instead of each opening their own.
+let connecting: Promise<Db> | null = null;
 
-export async function connectToDatabase() {
-  if (client) {
-    return client.database(MONGODB_DB);
+function requireUri(): string {
+  const uri = Deno.env.get("MONGODB_URI");
+  if (!uri) {
+    throw new Error(
+      "MONGODB_URI is not set. Add it to .env locally or to the host's environment.",
+    );
   }
-
-  try {
-    client = new MongoClient();
-    await client.connect(MONGODB_URI);
-    console.log("✅ Connected to MongoDB");
-    return client.database(MONGODB_DB);
-  } catch (error) {
-    console.error("❌ MongoDB connection error:", error);
-    throw error;
-  }
+  return uri;
 }
 
-export async function getDatabase() {
-  if (!client) {
-    return await connectToDatabase();
+async function connect(): Promise<Db> {
+  const newClient = new MongoClient(requireUri());
+  try {
+    await newClient.connect();
+  } catch (error) {
+    console.error("❌ MongoDB connection error:", error);
+    await newClient.close().catch(() => {});
+    throw error;
   }
-  return client.database(MONGODB_DB);
+  client = newClient;
+  registerShutdown();
+  console.log("✅ Connected to MongoDB");
+  return newClient.db(MONGODB_DB);
+}
+
+export function getDatabase(): Promise<Db> {
+  if (!connecting) {
+    // Clear the cache on failure so the next request retries.
+    connecting = connect().catch((error) => {
+      connecting = null;
+      throw error;
+    });
+  }
+  return connecting;
 }
 
 export async function getCollection<T extends Document>(name: string) {
@@ -35,9 +49,28 @@ export async function getCollection<T extends Document>(name: string) {
 }
 
 export async function closeDatabase() {
-  if (client) {
-    client.close();
-    client = null;
+  const current = client;
+  client = null;
+  connecting = null;
+  if (current) {
+    await current.close();
     console.log("🔌 Disconnected from MongoDB");
   }
+}
+
+let shutdownRegistered = false;
+
+/**
+ * Closes the pool when Docker or Cloud Run stops the container. Registered
+ * only after connecting, so tests that never touch the DB add no listeners.
+ */
+function registerShutdown() {
+  if (shutdownRegistered || Deno.build.os === "windows") return;
+  shutdownRegistered = true;
+  const shutdown = async () => {
+    await closeDatabase();
+    Deno.exit(0);
+  };
+  Deno.addSignalListener("SIGTERM", shutdown);
+  Deno.addSignalListener("SIGINT", shutdown);
 }

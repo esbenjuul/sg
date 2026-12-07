@@ -6,11 +6,10 @@ import { MailIcon } from "../icons/MailIcon.tsx";
 import { Button } from "../button/button.tsx";
 import { Tag } from "../tag/Tag.tsx";
 import { BinIcon, UsersIcon } from "../icons/index.ts";
-import { ObjectId } from "mongodb";
 export interface UserCardProps {
   user: UserDetails;
-  onEdit: (userId: ObjectId) => void;
-  onDelete: (userId: ObjectId) => void;
+  onEdit: (userId: UserDetails["_id"]) => void;
+  onDelete: (userId: UserDetails["_id"]) => void;
 }
 
 export function UserCard({ user, onEdit, onDelete }: UserCardProps) {

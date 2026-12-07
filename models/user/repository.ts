@@ -1,4 +1,4 @@
-import { ObjectId } from "mongodb";
+import { ObjectId, type OptionalUnlessRequiredId } from "mongodb";
 import { getCollection } from "../../utils/db.ts";
 import type { UserDetails } from "./types.ts";
 
@@ -12,7 +12,11 @@ export async function insertUser(
   user: Omit<UserDetails, "_id">,
 ): Promise<ObjectId> {
   const collection = await users();
-  return await collection.insertOne(user);
+  // The driver generates `_id`; UserDetails declares it required for readers.
+  const { insertedId } = await collection.insertOne(
+    user as OptionalUnlessRequiredId<UserDetails>,
+  );
+  return insertedId;
 }
 
 export async function findByEmail(
@@ -29,8 +33,7 @@ export async function findById(id: string): Promise<UserDetails | null> {
 
 export async function findAll(): Promise<UserDetails[]> {
   const collection = await users();
-  const usersList = await collection.find();
-  return usersList.map((user) => ({ ...user }));
+  return await collection.find().toArray();
 }
 
 /** Applies `$set` to one user. Returns false if no user matched. */
