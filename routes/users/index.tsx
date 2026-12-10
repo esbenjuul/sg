@@ -4,17 +4,32 @@ import {
   getUsers,
   importUsers,
 } from "@/models/user/index.ts";
+import { getTeams, summariseUserTeams } from "@/models/team/index.ts";
+import { getSettings } from "@/models/settings/index.ts";
 import { define } from "@/utils/state.ts";
 import neatCsv from "neat-csv";
 import camelcase from "camelcase";
 import { UserList } from "../../islands/user/UserList.tsx";
 import { UserMenu } from "../../islands/user/UserMenu.tsx";
 
+/** Users plus each one's teams and income, and the tax limit to warn at. */
+async function loadUsers() {
+  const [users, teams, settings] = await Promise.all([
+    getUsers(),
+    getTeams(),
+    getSettings(),
+  ]);
+  return {
+    users,
+    teamUsage: summariseUserTeams(teams, settings.instructorRoles),
+    taxLimit: settings.taxLimit,
+  };
+}
+
 export const handler = define.handlers({
   async GET() {
     try {
-      const users = await getUsers();
-      return page({ users, importResult: null });
+      return page({ ...await loadUsers(), importResult: null });
     } catch (err) {
       console.error(err);
       throw new HttpError(500);
@@ -42,8 +57,7 @@ export const handler = define.handlers({
 
     //return { data: { message: `${name} uploaded!` } };
     try {
-      const users = await getUsers();
-      return page({ users, importResult });
+      return page({ ...await loadUsers(), importResult });
     } catch (err) {
       console.error(err);
       throw new HttpError(500);
@@ -77,8 +91,11 @@ export default define.page<typeof handler>(function UsersPage(
         <section class="user-list">
           <UserList
             users={data.users}
+            teamUsage={data.teamUsage}
+            taxLimit={data.taxLimit}
             query={url.searchParams.get("q") ?? ""}
             role={url.searchParams.get("role") ?? ""}
+            sort={url.searchParams.get("sort") ?? ""}
           />
         </section>
       </div>

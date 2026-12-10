@@ -62,7 +62,12 @@ export const Gallery: Story = {
             background: "var(--bg-card)",
           }}
         >
-          <div style={{ width: name === "Logo" ? "64px" : "32px", height: name === "Logo" ? "64px" : "32px" }}>
+          <div
+            style={{
+              width: name === "Logo" ? "64px" : "32px",
+              height: name === "Logo" ? "64px" : "32px",
+            }}
+          >
             <Icon />
           </div>
           <span style={{ fontSize: "0.875rem" }}>{name}</span>

@@ -13,6 +13,19 @@
   .detail:not(:last-child) {
     margin-bottom: calc(var(--spacing) * 0.5);
   }
+  .detail-warning {
+    color: color-mix(
+      in srgb,
+      var(--color-system-warning) 75%,
+      var(--text-primary)
+    );
+    flex-wrap: wrap;
+  }
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--spacing) * 1);
+  }
   footer {
     display: flex;
     justify-content: space-between;

@@ -9,6 +9,7 @@ export type {
 
 export {
   DEFAULT_INSTRUCTOR_ROLES,
+  DEFAULT_TAX_LIMIT,
   getSettings,
   updateSettings,
   withDefaults,

@@ -14,6 +14,9 @@ export const DEFAULT_INSTRUCTOR_ROLES: readonly InstructorRoleSetting[] = [
   { id: "coordinator", label: "Adm. koordinator", rate: 250, tone: "warning" },
 ];
 
+/** Used until an admin sets a tax limit. 0 = pay is always taxed. */
+export const DEFAULT_TAX_LIMIT = 0;
+
 /**
  * Settings with defaults for anything never saved. Once roles have been
  * saved, the stored list is used as-is (roles can be added and removed).
@@ -35,7 +38,12 @@ export function withDefaults(doc: SettingsDocument | null): AppSettings {
     type: l.type,
     capacity: l.capacity,
   }));
-  return { instructorRoles, locations, updatedAt: doc?.updatedAt };
+  return {
+    instructorRoles,
+    locations,
+    taxLimit: doc?.taxLimit ?? DEFAULT_TAX_LIMIT,
+    updatedAt: doc?.updatedAt,
+  };
 }
 
 export async function getSettings(): Promise<AppSettings> {
@@ -63,6 +71,7 @@ export async function updateSettings(
       type: l.type,
       capacity: l.capacity,
     })),
+    taxLimit: input.taxLimit,
     updatedAt: new Date(),
   });
   return await getSettings();

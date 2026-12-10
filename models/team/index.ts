@@ -7,6 +7,7 @@ export type {
   TeamStatus,
   TrainingSession,
   TrainingSessionInput,
+  UserTeamSummary,
 } from "./types.ts";
 
 export {
@@ -17,6 +18,7 @@ export {
   getRoleUsage,
   getTeamBySlug,
   getTeams,
+  summariseUserTeams,
   toSlug,
   updateTeam,
 } from "./service.ts";

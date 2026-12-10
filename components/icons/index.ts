@@ -1,5 +1,6 @@
 // https://www.flaticon.com/icon-fonts-most-downloaded/2
 export * from "./ArrowLeftIcon.tsx";
+export * from "./BanknoteIcon.tsx";
 export * from "./CloseIcon.tsx";
 export * from "./DotsIcon.tsx";
 export * from "./MailIcon.tsx";

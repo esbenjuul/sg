@@ -100,6 +100,7 @@ export function toSettingsDto(settings: AppSettings): AppSettingsDto {
   return {
     instructorRoles: settings.instructorRoles,
     locations: settings.locations,
+    taxLimit: settings.taxLimit,
     updatedAt: settings.updatedAt?.toISOString(),
   };
 }

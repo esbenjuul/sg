@@ -1,12 +1,21 @@
 import { assertEquals } from "jsr:@std/assert@^1";
-import { DEFAULT_INSTRUCTOR_ROLES, withDefaults } from "./service.ts";
+import {
+  DEFAULT_INSTRUCTOR_ROLES,
+  DEFAULT_TAX_LIMIT,
+  withDefaults,
+} from "./service.ts";
 
 Deno.test("withDefaults returns the default roles when nothing is saved", () => {
   assertEquals(withDefaults(null), {
     instructorRoles: DEFAULT_INSTRUCTOR_ROLES.map((r) => ({ ...r })),
     locations: [],
+    taxLimit: DEFAULT_TAX_LIMIT,
     updatedAt: undefined,
   });
+});
+
+Deno.test("withDefaults returns the saved tax limit", () => {
+  assertEquals(withDefaults({ _id: "app", taxLimit: 8_500 }).taxLimit, 8_500);
 });
 
 Deno.test("withDefaults uses saved roles as-is once saved", () => {

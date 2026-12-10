@@ -89,6 +89,7 @@ export default function SettingsEditor(
   const [roles, setRoles] = useState(() => toRows(settings));
   const [locations, setLocations] = useState(() => toLocationRows(settings));
   const [updatedAt, setUpdatedAt] = useState(settings.updatedAt);
+  const [taxLimit, setTaxLimit] = useState(String(settings.taxLimit));
   const [error, setError] = useState<ApiErrorBody["error"] | null>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -124,6 +125,10 @@ export default function SettingsEditor(
       { id: newId("l"), name: "", place: "", type: "", capacity: "" },
     ]);
 
+  const changeTaxLimit = (value: string) => {
+    markDirty();
+    setTaxLimit(value);
+  };
   const removeLocation = (id: string) =>
     changeLocations((prev) => prev.filter((l) => l.id !== id));
 
@@ -161,6 +166,7 @@ export default function SettingsEditor(
         type: location.type as LocationType,
         capacity: toNumber(location.capacity),
       })),
+      taxLimit: toNumber(taxLimit),
     });
     setSaving(false);
     if (!res.ok) {
@@ -379,6 +385,31 @@ export default function SettingsEditor(
             );
           })}
         </ol>
+      </section>
+      <section class="settings-panel" aria-labelledby="settings-tax">
+        <header class="settings-panel-header">
+          <div>
+            <h2 id="settings-tax">Skattegrænse</h2>
+            <p>
+              Sæt grænsen for, hvornår der skal betales skat af lønnen. Hvis en
+              instruktør har en samlet løn over dette beløb i et kalenderår,
+              skal der betales skat af hele beløbet. Hvis grænsen er 0, skal der
+              altid betales skat.
+            </p>
+          </div>
+        </header>
+        <Input
+          id={`tax-limit`}
+          type="number"
+          name="taxLimit"
+          label="Skattegrænse (kr.)"
+          required
+          min={0}
+          placeholder="10000"
+          value={taxLimit}
+          onInput={(e) => changeTaxLimit((e.target as HTMLInputElement).value)}
+          error={field(`taxLimit`)}
+        />
       </section>
       <section class="settings-panel" aria-labelledby="settings-locations">
         <header class="settings-panel-header">

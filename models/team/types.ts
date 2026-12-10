@@ -121,3 +121,16 @@ export interface TeamInput {
   weeks?: number;
   sessions: TrainingSessionInput[];
 }
+
+/** How many teams a user is an instructor on. */
+export interface UserTeamSummary {
+  active: number;
+  /** Active and inactive teams. */
+  total: number;
+  /** Names of the active teams. */
+  activeNames: string[];
+  /** Season wages in DKK from active teams: hours × role rate × weeks. */
+  income: number;
+  /** Active teams left out of `income` because their weeks aren't set. */
+  missingWeeks: number;
+}

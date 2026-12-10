@@ -108,6 +108,10 @@ const settingsFields = {
     ),
     () => [],
   ),
+  taxLimit: v.pipe(
+    v.number(),
+    v.minValue(0, "Skattegrænsen skal være sat til min. nul."),
+  ),
 };
 
 /** Wire DTO for the application settings. */

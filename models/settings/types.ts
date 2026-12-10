@@ -42,6 +42,7 @@ export interface SettingsDocument {
   _id: "app";
   instructorRoles?: StoredRole[];
   locations?: LocationSetting[];
+  taxLimit?: number;
   updatedAt?: Date;
 }
 
@@ -49,6 +50,8 @@ export interface SettingsDocument {
 export interface AppSettings {
   instructorRoles: InstructorRoleSetting[];
   locations: LocationSetting[];
+  /** Yearly income in DKK above which an instructor's pay is taxed. */
+  taxLimit: number;
   /** Absent until settings have been saved once. */
   updatedAt?: Date;
 }
@@ -56,4 +59,5 @@ export interface AppSettings {
 export interface UpdateSettingsInput {
   instructorRoles: InstructorRoleSetting[];
   locations: LocationSetting[];
+  taxLimit: number;
 }

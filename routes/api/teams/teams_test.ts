@@ -91,6 +91,7 @@ const settings = () =>
         capacity: 20,
       },
     ],
+    taxLimit: 0,
   });
 
 function createDeps(opts: { fail?: Error; noUser?: boolean } = {}) {

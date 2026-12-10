@@ -18,11 +18,13 @@ const admin: Who = {
 };
 const trainer: Who = { ...admin, role: "trainer" };
 
-function put(body: unknown, user: Who) {
+/** `taxLimit` is required; tests that aren't about it get a valid one. */
+function put(body: Record<string, unknown>, user: Who) {
   const req = new Request("http://x/api/settings", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    // Passing `taxLimit: undefined` drops it from the JSON.
+    body: JSON.stringify({ taxLimit: 10_000, ...body }),
   });
   return { req, params: {}, state: { user } } as unknown as Context<State>;
 }
@@ -40,7 +42,8 @@ function fakeDeps(
 ) {
   const calls: UpdateSettingsInput[] = [];
   const deps: UpdateSettingsDeps = {
-    getSettings: () => Promise.resolve({ instructorRoles: current, locations }),
+    getSettings: () =>
+      Promise.resolve({ instructorRoles: current, locations, taxLimit: 0 }),
     getRoleUsage: () => Promise.resolve(usage),
     getLocationUsage: () => Promise.resolve(locationUsage),
     updateSettings: (input) => {
@@ -193,6 +196,35 @@ Deno.test("PUT /api/settings defaults locations to none", async () => {
   );
   assertEquals(res.status, 200);
   assertEquals(calls[0].locations, []);
+});
+
+Deno.test("PUT /api/settings saves the tax limit", async () => {
+  const { deps, calls } = fakeDeps();
+  const res = await updateSettingsHandler(deps)(
+    put({ instructorRoles: current, taxLimit: 8_500 }, admin),
+  );
+  assertEquals(res.status, 200);
+  assertEquals(calls[0].taxLimit, 8_500);
+  const body = await res.json();
+  assertEquals(body.settings.taxLimit, 8_500);
+});
+
+Deno.test("PUT /api/settings requires a non-negative tax limit", async () => {
+  const { deps, calls } = fakeDeps();
+  const negative = await updateSettingsHandler(deps)(
+    put({ instructorRoles: current, taxLimit: -1 }, admin),
+  );
+  assertEquals(negative.status, 400);
+  const { error } = await negative.json();
+  assertEquals(error.fields.taxLimit, [
+    "Skattegrænsen skal være sat til min. nul.",
+  ]);
+
+  const missing = await updateSettingsHandler(deps)(
+    put({ instructorRoles: current, taxLimit: undefined }, admin),
+  );
+  assertEquals(missing.status, 400);
+  assertEquals(calls.length, 0);
 });
 
 Deno.test("PUT /api/settings validates each location", async () => {

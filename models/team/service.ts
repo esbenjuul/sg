@@ -1,7 +1,7 @@
 import { ObjectId } from "mongodb";
 import { ConflictError, NotFoundError } from "../errors.ts";
 import * as repository from "./repository.ts";
-import type { Team, TeamDetails, TeamInput } from "./types.ts";
+import type { Team, TeamDetails, TeamInput, UserTeamSummary } from "./types.ts";
 
 /** Paths under /teams that a slug must not shadow. */
 const RESERVED_SLUGS = new Set(["new"]);
@@ -172,4 +172,43 @@ export async function getRoleUsage(): Promise<Record<string, string[]>> {
 export async function getNumberOfTeams(): Promise<number> {
   const teams = await repository.findAll();
   return teams.length;
+}
+
+/**
+ * User id → the teams they are an instructor on, and their season wages
+ * from the active ones. `roles` are the instructor roles from settings; a
+ * role missing there pays 0, as on the team page. Pure, for testing.
+ */
+export function summariseUserTeams(
+  teams: TeamDetails[],
+  roles: { id: string; rate: number }[],
+): Record<string, UserTeamSummary> {
+  const rateOf = new Map(roles.map((r) => [r.id, r.rate]));
+  const usage: Record<string, UserTeamSummary> = {};
+  for (const team of teams) {
+    const active = team.status === "active";
+    // Weekly pay per user. A user listed twice on one team is one team but
+    // is paid for both rows.
+    const weekly = new Map<string, number>();
+    for (const i of team.instructors) {
+      const pay = i.hoursPerWeek * (rateOf.get(i.role) ?? 0);
+      weekly.set(i.userId, (weekly.get(i.userId) ?? 0) + pay);
+    }
+    for (const [userId, pay] of weekly) {
+      const entry = usage[userId] ??= {
+        active: 0,
+        total: 0,
+        activeNames: [],
+        income: 0,
+        missingWeeks: 0,
+      };
+      entry.total++;
+      if (!active) continue;
+      entry.active++;
+      entry.activeNames.push(team.name);
+      if (team.weeks) entry.income += pay * team.weeks;
+      else entry.missingWeeks++;
+    }
+  }
+  return usage;
 }
