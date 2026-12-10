@@ -1,3 +1,4 @@
+import type { ComponentChildren } from "preact";
 import { useEffect } from "preact/hooks";
 import { FilterIcon, SearchIcon } from "@/components/icons/index.ts";
 import "./searchbar.css";
@@ -21,6 +22,8 @@ export interface SearchBarProps {
   onQuery: (query: string) => void;
   placeholder: string;
   filters?: SearchBarFilter[];
+  /** Extra controls after the filters, e.g. a view toggle. */
+  children?: ComponentChildren;
 }
 
 /**
@@ -29,7 +32,7 @@ export interface SearchBarProps {
  * (`q` plus each filter's name) so reloads and links keep them.
  */
 export function SearchBar(
-  { query, onQuery, placeholder, filters = [] }: SearchBarProps,
+  { query, onQuery, placeholder, filters = [], children }: SearchBarProps,
 ) {
   const filterKey = filters.map((f) => `${f.name}=${f.value}`).join("&");
   useEffect(() => {
@@ -75,6 +78,7 @@ export function SearchBar(
           </select>
         </label>
       ))}
+      {children}
     </form>
   );
 }

@@ -108,18 +108,7 @@ export default define.page<void>(function DashboardPage(ctx) {
             <p>Customize your preferences and account settings here.</p>
           </div>
         </div>
-
-        <div class="info-banner">
-          <h3>🚀 Ready to build something amazing?</h3>
-          <p>
-            This is your authenticated dashboard. You can now add your own
-            features, store user data in MongoDB, and build your application!
-          </p>
-        </div>
       </article>
-      <form name="mail" method="POST">
-        <button>Send mail</button>
-      </form>
     </>
   );
 });

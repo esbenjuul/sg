@@ -8,3 +8,4 @@ import "./components/tag/tag.css";
 import "./components/team/team-page.css";
 import "./components/searchbar/searchbar.css";
 import "./components/team/team-list.css";
+import "./components/location/location-schedule.css";

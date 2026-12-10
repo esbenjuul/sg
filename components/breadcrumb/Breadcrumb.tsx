@@ -7,6 +7,7 @@ export type Crumb = {
 const SEGMENT_LABELS: Record<string, string> = {
   dashboard: "Oversigt",
   teams: "Hold",
+  locations: "Lokationer",
   users: "Instruktører",
   settings: "Indstillinger",
   new: "Opret",

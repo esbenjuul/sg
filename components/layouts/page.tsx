@@ -60,7 +60,7 @@ export function PageLayout(ctx: Context<AuthState>) {
                 </a>
               </li>
               <li>
-                <a class="nav-link" href="/teams">
+                <a class="nav-link" href="/locations">
                   <LocationIcon />
                   <span>Lokationer</span>
                 </a>

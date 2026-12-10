@@ -88,7 +88,7 @@
     background-repeat: no-repeat;
   }
 
-  > svg.icon + select {
+  > svg ~ select {
     padding-left: 2.1rem;
   }
 }

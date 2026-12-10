@@ -22,3 +22,4 @@ export * from "./ClockIcon.tsx";
 export * from "./SearchIcon.tsx";
 export * from "./FilterIcon.tsx";
 export * from "./ChevronRightIcon.tsx";
+export * from "./ChevronLeftIcon.tsx";

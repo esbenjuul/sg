@@ -124,7 +124,7 @@
 }
 
 .tl-sport {
-  --tl-sport: var(--color-gray-500);
+  --tl-sport: var(--hue-color, var(--color-gray-500));
   padding: 0.05rem 0.4rem;
   border-radius: 0.25rem;
   background: color-mix(in srgb, var(--tl-sport) 14%, transparent);
@@ -132,25 +132,26 @@
   font-size: var(--text-size-sm);
   font-weight: 500;
   white-space: nowrap;
+}
 
-  &[data-hue="0"] {
-    --tl-sport: #db2777;
-  }
-  &[data-hue="1"] {
-    --tl-sport: var(--color-system-info);
-  }
-  &[data-hue="2"] {
-    --tl-sport: #ea580c;
-  }
-  &[data-hue="3"] {
-    --tl-sport: #7c3aed;
-  }
-  &[data-hue="4"] {
-    --tl-sport: #0891b2;
-  }
-  &[data-hue="5"] {
-    --tl-sport: var(--color-system-success);
-  }
+/* Sport palette, shared with the location schedule (.ls-chip). */
+[data-hue="0"] {
+  --hue-color: #db2777;
+}
+[data-hue="1"] {
+  --hue-color: var(--color-system-info);
+}
+[data-hue="2"] {
+  --hue-color: #ea580c;
+}
+[data-hue="3"] {
+  --hue-color: #7c3aed;
+}
+[data-hue="4"] {
+  --hue-color: #0891b2;
+}
+[data-hue="5"] {
+  --hue-color: var(--color-system-success);
 }
 
 /* Instructors: name over role */
